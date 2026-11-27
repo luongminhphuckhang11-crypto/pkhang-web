@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phúc Khang Shop — Bán Key Tự Động</title>
+  <style>
+    :root {
+      --bg: #070b0e;
+      --panel: #0f161c;
+      --panel-2: #151f27;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --cyan: #38bdf8;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --border: rgba(148, 163, 184, 0.16);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 15% 0%, rgba(16, 185, 129, 0.10), transparent 36%),
+        radial-gradient(circle at 90% 10%, rgba(56, 189, 248, 0.08), transparent 32%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    button, input { font-family: inherit; }
+    .container { max-width: 1140px; margin: 0 auto; padding: 20px; }
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(15, 22, 28, 0.92);
+      backdrop-filter: blur(10px);
+      position: sticky; top: 0; z-index: 25;
+    }
+    .nav {
+      display: flex; flex-wrap: wrap; align-items: center;
+      justify-content: space-between; gap: 12px;
+    }
+    .brand { font-size: 20px; font-weight: 800; letter-spacing: 0.4px; }
+    .brand span { color: var(--accent); }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .pill {
+      padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600;
+      background: var(--panel-2); border: 1px solid var(--border); color: var(--text);
+    }
+    .btn {
+      padding: 9px 14px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--panel-2); color: var(--text); cursor: pointer; font-weight: 600; font-size: 13px;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn-primary { background: var(--accent); color: #04130d; border-color: var(--accent); }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .grid-3 {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 18px; margin-top: 18px;
+    }
+    .grid-2 {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+      gap: 18px; margin-top: 20px;
+    }
+    .card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 16px; padding: 18px;
+    }
+    .price { font-size: 28px; font-weight: 800; color: var(--accent); margin: 8px 0; }
+    .muted { color: var(--muted); font-size: 14px; }
+    .badge-ok { color: #34d399; background: rgba(16,185,129,0.15); padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .badge-warn { color: #fbbf24; background: rgba(245,158,11,0.15); padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .badge-bad { color: #f87171; background: rgba(239,68,68,0.15); padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    input {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
+    }
+    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 5px; }
+    .field { margin-bottom: 12px; }
+    .qty-box { display: flex; gap: 8px; margin-top: 14px; }
+    .qty-box input { width: 84px; text-align: center; font-weight: 700; }
+    .key-list {
+      background: #060a0d; border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px; white-space: pre-wrap; word-break: break-all; margin-top: 10px;
+    }
+    .qr-box {
+      background: #fff; color: #111; border-radius: 14px; padding: 14px;
+      text-align: center; max-width: 260px; margin: 12px auto;
+    }
+    .toast {
+      position: fixed; right: 18px; bottom: 18px; z-index: 50;
+      background: var(--panel-2); border: 1px solid var(--accent);
+      padding: 12px 16px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+      display: none; max-width: 340px;
+    }
+    .zalo-float {
+      position: fixed; left: 18px; bottom: 18px; z-index: 40;
+      background: #0068ff; color: #fff; padding: 10px 15px;
+      border-radius: 999px; font-weight: 700; box-shadow: 0 8px 24px rgba(0,104,255,0.35);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand">PHÚC KHANG <span>SHOP</span></div>
+      <div class="row">
+        <span class="pill" id="ipDisplay">IP: ...</span>
+        <span class="pill" id="walletDisplay">Số dư: 0₫</span>
+        <span class="pill" id="userDisplay">Chưa đăng nhập</span>
+        <a class="btn" href="https://zalo.me/0827271149" target="_blank" rel="noopener">Zalo 0827271149</a>
+        <button class="btn" id="logoutBtn" style="display:none;" onclick="logoutUser()">Đăng xuất</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="grid-2" id="authSection">
+      <div class="card">
+        <h3 style="margin-top:0;">Đăng Nhập Tài Khoản</h3>
+        <div class="field">
+          <label>Tên đăng nhập</label>
+          <input id="loginUser" placeholder="Ví dụ: khachhang1" />
+        </div>
+        <div class="field">
+          <label>Mật khẩu</label>
+          <input id="loginPass" type="password" placeholder="Nhập mật khẩu" />
+        </div>
+        <div class="row">
+          <button class="btn btn-primary" onclick="loginUser()">Đăng nhập</button>
+          <button class="btn" onclick="fillDemoUser()">Dùng thử khachhang1</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;">Đăng Ký Tài Khoản Mới</h3>
+        <div class="field">
+          <label>Tên đăng nhập</label>
+          <input id="regUser" placeholder="Viết liền không dấu, ví dụ: thanhvien01" />
+        </div>
+        <div class="field">
+          <label>Mật khẩu</label>
+          <input id="regPass" type="password" placeholder="Tạo mật khẩu" />
+        </div>
+        <button class="btn btn-primary" onclick="registerUser()">Tạo tài khoản</button>
+        <p class="muted" style="margin-top:10px; margin-bottom:0;">
+          Sau khi đăng ký hoặc đăng nhập từ IP mới, IP của bạn sẽ ở trạng thái chờ duyệt cho đến khi được admin duyệt.
+        </p>
+      </div>
+    </section>
+
+    <section class="card" id="accountBar" style="display:none; margin-top:20px;">
+      <div class="row" style="justify-content:space-between;">
+        <div>
+          <strong>Xin chào, <span id="activeUsername"></span></strong>
+          <span id="ipStatusBadge" style="margin-left:8px;"></span>
+          <div class="muted" id="ipNoticeText" style="margin-top:4px;"></div>
+        </div>
+        <div class="row">
+          <button class="btn btn-primary" onclick="toggleDepositBox()">Nạp tiền VietQR</button>
+          <button class="btn" onclick="copyText('0827271149', 'Đã sao chép Zalo 0827271149')">Copy Zalo 0827271149</button>
+        </div>
+      </div>
+
+      <div id="depositBox" style="display:none; margin-top:16px; border-top:1px solid var(--border); padding-top:16px;">
+        <div class="grid-2" style="margin-top:0;">
+          <div>
+            <h4 style="margin-top:0;">Nạp Tiền Qua VietQR MB Bank</h4>
+            <p class="muted">Chủ TK: <strong>LUONG MINH PHUC KHANG</strong> • STK: <strong>0827271149</strong> • Ngân hàng: <strong>MB</strong></p>
+            <div class="field">
+              <label>Số tiền muốn nạp (VNĐ)</label>
+              <input id="depositAmount" type="number" min="1000" step="1000" value="10000" oninput="updateDepositMemo()" />
+            </div>
+            <div class="row" style="margin-bottom:12px;">
+              <button class="btn" onclick="setDepositAmount(5000)">5.000₫</button>
+              <button class="btn" onclick="setDepositAmount(9000)">9.000₫</button>
+              <button class="btn" onclick="setDepositAmount(20000)">20.000₫</button>
+              <button class="btn" onclick="setDepositAmount(50000)">50.000₫</button>
+            </div>
+            <p class="muted">Nội dung chuyển khoản: <strong id="depositMemo">NAP USER</strong></p>
+            <button class="btn btn-primary" onclick="submitDepositRequest()">Tôi đã chuyển khoản — Gửi yêu cầu cộng tiền</button>
+          </div>
+          <div class="qr-box">
+            <div style="font-weight:800; font-size:15px;">VIETQR • MB BANK</div>
+            <div style="font-size:12px; color:#444; margin:4px 0 8px;">LUONG MINH PHUC KHANG<br/>STK: 0827271149</div>
+            <img id="vietQrImg" alt="VietQR MB Bank" style="width:190px; height:190px; border-radius:8px;" />
+            <div id="qrAmountText" style="font-weight:700; margin-top:8px; font-size:14px;">10.000₫</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section style="margin-top:24px;">
+      <h2 style="margin-bottom:4px;">Bảng Giá Key Phúc Khang Shop</h2>
+      <p class="muted" style="margin-top:0;">Chọn gói thời hạn phù hợp, thanh toán bằng số dư ví và nhận key ngay.</p>
+      <div class="grid-3" id="packagesGrid"></div>
+    </section>
+
+    <section class="grid-2" style="margin-top:24px;">
+      <div class="card">
+        <div class="row" style="justify-content:space-between;">
+          <h3 style="margin:0;">Key Vừa Nhận / Lịch Sử Mua Key</h3>
+          <button class="btn" onclick="copyLatestKeys()">Copy key mới nhất</button>
+        </div>
+        <div id="latestKeysBox" class="key-list">Chưa có key nào được xuất trong phiên này.</div>
+        <div id="ordersHistory" style="margin-top:12px;"></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0;">Lịch Sử Nạp Tiền Của Bạn</h3>
+        <div id="depositsHistory" class="muted">Đăng nhập để xem lịch sử nạp tiền.</div>
+      </div>
+    </section>
+  </main>
+
+  <a class="zalo-float" href="https://zalo.me/0827271149" target="_blank" rel="noopener">Zalo: 0827271149</a>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'pks_shop_state_v1';
+    const PACKAGES = [
+      { id: '10m', name: 'Key 10 Phút', duration: '10 phút', price: 150, desc: 'Gói test nhanh 10 phút, kích hoạt tức thì.' },
+      { id: '1h', name: 'Key 1 Giờ', duration: '1 giờ', price: 330, desc: 'Gói 1 tiếng tiết kiệm cho phiên làm việc/giải trí.' },
+      { id: '1d', name: 'Key 1 Ngày', duration: '1 ngày (24h)', price: 9000, desc: 'Gói 24 giờ ổn định trọn ngày dài.' }
+    ];
+
+    function detectClientIp() {
+      const savedIp = sessionStorage.getItem('pks_client_ip');
+      if (savedIp) return savedIp;
+      const octets = [113, 14, 42, Math.floor(Math.random() * 200) + 10];
+      const ip = octets.join('.');
+      sessionStorage.setItem('pks_client_ip', ip);
+      return ip;
+    }
+
+    const CURRENT_IP = detectClientIp();
+
+    function defaultState() {
+      return {
+        users: [
+          {
+            username: 'khachhang1',
+            password: '123',
+            balance: 10000,
+            approvedIps: [CURRENT_IP],
+            pendingIps: [],
+            blocked: false,
+            createdAt: new Date().toISOString()
+          }
+        ],
+        currentUser: null,
+        inventory: {
+          '10m': ['PKS-10M-DEMO01', 'PKS-10M-DEMO02', 'PKS-10M-DEMO03'],
+          '1h': ['PKS-1H-DEMO01', 'PKS-1H-DEMO02'],
+          '1d': ['PKS-1D-DEMO01', 'PKS-1D-DEMO02']
+        },
+        deposits: [],
+        orders: [],
+        auditLogs: []
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          const init = defaultState();
+          saveState(init);
+          return init;
+        }
+        const parsed = JSON.parse(raw);
+        return {
+          users: Array.isArray(parsed.users) ? parsed.users : [],
+          currentUser: parsed.currentUser || null,
+          inventory: {
+            '10m': Array.isArray(parsed.inventory?.['10m']) ? parsed.inventory['10m'] : [],
+            '1h': Array.isArray(parsed.inventory?.['1h']) ? parsed.inventory['1h'] : [],
+            '1d': Array.isArray(parsed.inventory?.['1d']) ? parsed.inventory['1d'] : []
+          },
+          deposits: Array.isArray(parsed.deposits) ? parsed.deposits : [],
+          orders: Array.isArray(parsed.orders) ? parsed.orders : [],
+          auditLogs: Array.isArray(parsed.auditLogs) ? parsed.auditLogs : []
+        };
+      } catch (e) {
+        return defaultState();
+      }
+    }
+
+    function saveState(state) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function fmtMoney(num) {
+      return Number(num || 0).toLocaleString('vi-VN') + '₫';
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3200);
+    }
+
+    function copyText(text, msg) {
+      navigator.clipboard?.writeText(text).catch(() => {});
+      showToast(msg || 'Đã sao chép');
+    }
+
+    function copyLatestKeys() {
+      const txt = document.getElementById('latestKeysBox').textContent.trim();
+      if (!txt || txt.startsWith('Chưa có')) return showToast('Chưa có key nào để sao chép');
+      copyText(txt, 'Đã sao chép danh sách key');
+    }
+
+    function getCurrentUserObj(state) {
+      if (!state.currentUser) return null;
+      return state.users.find(u => u.username === state.currentUser) || null;
+    }
+
+    function registerUser() {
+      const username = document.getElementById('regUser').value.trim();
+      const password = document.getElementById('regPass').value.trim();
+      if (!username || !password) return showToast('Vui lòng nhập đủ tên đăng nhập và mật khẩu');
+      if (!/^[a-zA-Z0-9_.-]{3,24}$/.test(username)) {
+        return showToast('Tên đăng nhập 3-24 ký tự, không dấu/khoảng trắng');
+      }
+      const state = loadState();
+      if (state.users.some(u => u.username.toLowerCase() === username.toLowerCase())) {
+        return showToast('Tên đăng nhập đã tồn tại');
+      }
+      state.users.push({
+        username,
+        password,
+        balance: 0,
+        approvedIps: [],
+        pendingIps: [CURRENT_IP],
+        blocked: false,
+        createdAt: new Date().toISOString()
+      });
+      state.currentUser = username;
+      saveState(state);
+      document.getElementById('regUser').value = '';
+      document.getElementById('regPass').value = '';
+      showToast('Đăng ký thành công! IP đang chờ admin duyệt.');
+      renderAll();
+    }
+
+    function loginUser() {
+      const username = document.getElementById('loginUser').value.trim();
+      const password = document.getElementById('loginPass').value.trim();
+      const state = loadState();
+      const user = state.users.find(u => u.username === username && u.password === password);
+      if (!user) return showToast('Sai tên đăng nhập hoặc mật khẩu');
+      if (user.blocked) return showToast('Tài khoản đang bị khóa');
+
+      if (!user.approvedIps.includes(CURRENT_IP) && !user.pendingIps.includes(CURRENT_IP)) {
+        user.pendingIps.push(CURRENT_IP);
+      }
+      state.currentUser = user.username;
+      saveState(state);
+      showToast('Đăng nhập thành công');
+      renderAll();
+    }
+
+    function fillDemoUser() {
+      document.getElementById('loginUser').value = 'khachhang1';
+      document.getElementById('loginPass').value = '123';
+      loginUser();
+    }
+
+    function logoutUser() {
+      const state = loadState();
+      state.currentUser = null;
+      saveState(state);
+      renderAll();
+    }
+
+    function toggleDepositBox() {
+      const box = document.getElementById('depositBox');
+      box.style.display = box.style.display === 'none' ? 'block' : 'none';
+      updateDepositMemo();
+    }
+
+    function setDepositAmount(val) {
+      document.getElementById('depositAmount').value = val;
+      updateDepositMemo();
+    }
+
+    function updateDepositMemo() {
+      const state = loadState();
+      const user = getCurrentUserObj(state);
+      const amount = Math.max(0, Number(document.getElementById('depositAmount').value || 0));
+      const memo = NAP ${user ? user.username.toUpperCase() : 'USER'};
+      document.getElementById('depositMemo').textContent = memo;
+      document.getElementById('qrAmountText').textContent = fmtMoney(amount);
+      const qrUrl = https://img.vietqr.io/image/MB-0827271149-compact2.png?amount=${amount}&addInfo=${encodeURIComponent(memo)}&accountName=${encodeURIComponent('LUONG MINH PHUC KHANG')};
+      document.getElementById('vietQrImg').src = qrUrl;
+    }
+
+    function submitDepositRequest() {
+      const state = loadState();
+      const user = getCurrentUserObj(state);
+      if (!user) return showToast('Vui lòng đăng nhập trước');
+      const amount = Number(document.getElementById('depositAmount').value || 0);
+      if (amount < 1000) return showToast('Số tiền nạp tối thiểu 1.000₫');
+
+      const memo = NAP ${user.username.toUpperCase()};
+      state.deposits.unshift({
+        id: 'DEP-' + Date.now().toString().slice(-6),
+        username: user.username,
+        amount,
+        memo,
+        ip: CURRENT_IP,
+        status: 'pending',
+        createdAt: new Date().toLocaleString('vi-VN')
+      });
+      saveState(state);
+      showToast('Đã gửi yêu cầu nạp tiền. Vui lòng chờ admin duyệt.');
+      renderAll();
+    }
+
+    function updatePkgTotal(pkgId) {
+      const pkg = PACKAGES.find(p => p.id === pkgId);
+      const qtyInput = document.getElementById(qty-${pkgId});
+      const totalEl = document.getElementById(total-${pkgId});
+      if (!pkg || !qtyInput || !totalEl) return;
+      const qty = Math.max(1, parseInt(qtyInput.value || '1', 10) || 1);
+      totalEl.textContent = Tổng: ${fmtMoney(pkg.price * qty)};
+    }
+
+    function buyPackage(pkgId) {
+      const state = loadState();
+      const user = getCurrentUserObj(state);
+      if (!user) return showToast('Hãy đăng nhập tài khoản trước khi mua key');
+      if (user.blocked) return showToast('Tài khoản của bạn đang bị khóa');
+
+      const ipApproved = user.approvedIps.includes(CURRENT_IP);
+      if (!ipApproved) {
+        if (!user.pendingIps.includes(CURRENT_IP)) user.pendingIps.push(CURRENT_IP);
+        saveState(state);
+        renderAll();
+        return showToast(IP ${CURRENT_IP} chưa được duyệt! Liên hệ Zalo 0827271149 để duyệt IP.);
+      }
+
+      const pkg = PACKAGES.find(p => p.id === pkgId);
+      const qtyInput = document.getElementById(qty-${pkgId});
+      const qty = Math.max(1, parseInt(qtyInput?.value || '1', 10) || 1);
+      const total = pkg.price * qty;
+
+      const stock = state.inventory[pkgId] || [];
+      if (stock.length < qty) {
+        return showToast(Kho ${pkg.name} hiện chỉ còn ${stock.length} key);
+      }
+      if (user.balance < total) {
+        return showToast(Số dư không đủ (${fmtMoney(user.balance)} / cần ${fmtMoney(total)}));
+      }
+
+      const boughtKeys = stock.splice(0, qty);
+      user.balance -= total;
+
+      const order = {
+        id: 'ORD-' + Date.now().toString().slice(-6),
+        username: user.username,
+        pkgName: pkg.name,
+        qty,
+        total,
+        keys: boughtKeys,
+        ip: CURRENT_IP,
+        createdAt: new Date().toLocaleString('vi-VN')
+      };
+      state.orders.unshift(order);
+      saveState(state);
+
+      document.getElementById('latestKeysBox').textContent = boughtKeys.join('\n');
+      showToast(Mua thành công ${qty} ${pkg.name}!);
+      renderAll();
+    }
+
+    function renderPackages(state) {
+      const grid = document.getElementById('packagesGrid');
+      grid.innerHTML = PACKAGES.map(pkg => {
+        const stockCount = (state.inventory[pkg.id] || []).length;
+        return `
+          <div class="card">
+            <div class="row" style="justify-content:space-betw
